@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tests.conftest import auth_headers
 
 
-def _register_and_complete(client, user_id: str, email: str, name: str, consent_prof: bool = True):
+def _register_and_complete(client, user_id: str, email: str, name: str, consent_prof: bool = True, companions=None):
     h = auth_headers(user_id, email)
     reg = client.post(
         "/api/participants/register",
@@ -18,6 +18,7 @@ def _register_and_complete(client, user_id: str, email: str, name: str, consent_
             "code_of_conduct_accepted": True,
             "consent_personality_profiling": consent_prof,
             "consent_share_interests": True,
+            "companion_emails": companions or [],
         },
     )
     assert reg.status_code == 201, reg.text

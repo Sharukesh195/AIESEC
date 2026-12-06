@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     raw_response_retention_days: int = 30
     rate_limit_default: str = "120/minute"
     default_event_slug: str = "beyond-the-bio"
+    # Fixed dinner seating is usually made before guests arrive, so check-in is not required by default
+    seating_requires_check_in: bool = False
 
     @property
     def cors_origins(self) -> List[str]:

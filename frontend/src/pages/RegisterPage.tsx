@@ -13,6 +13,7 @@ export function RegisterPage() {
   const [preferredName, setPreferredName] = useState('')
   const [email, setEmail] = useState(user?.email || '')
   const [organisation, setOrganisation] = useState('')
+  const [companions, setCompanions] = useState('')
   const [languages, setLanguages] = useState<string[]>(['English'])
   const [is18Plus, setIs18Plus] = useState(false)
   const [codeOfConduct, setCodeOfConduct] = useState(false)
@@ -60,6 +61,10 @@ export function RegisterPage() {
             code_of_conduct_accepted: codeOfConduct,
             consent_personality_profiling: consentProfiling,
             consent_share_interests: consentShareInterests,
+            companion_emails: companions
+              .split(/[,\s]+/)
+              .map((e) => e.trim().toLowerCase())
+              .filter(Boolean),
           }),
         },
         token
@@ -149,6 +154,23 @@ export function RegisterPage() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="companions" className="block text-sm font-medium text-teal-deep mb-1">
+              Coming with friends? Their emails (optional)
+            </label>
+            <input
+              id="companions"
+              type="text"
+              value={companions}
+              onChange={(e) => setCompanions(e.target.value)}
+              placeholder="friend@example.com, another@example.com"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
+            />
+            <p className="text-xs text-teal-deep/60 mt-1">
+              We'll seat you at different tables so everyone meets someone new.
+            </p>
           </div>
 
           <div>

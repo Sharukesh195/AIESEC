@@ -12,6 +12,18 @@ class ParticipantRegisterRequest(BaseModel):
     code_of_conduct_accepted: bool
     consent_personality_profiling: bool = False
     consent_share_interests: bool = False
+    # Emails of people this guest is coming with; they will be seated at different tables
+    companion_emails: List[EmailStr] = Field(default_factory=list, max_length=5)
+
+    @field_validator("companion_emails")
+    @classmethod
+    def normalize_companions(cls, emails: List[str]) -> List[str]:
+        out: List[str] = []
+        for e in emails:
+            e = str(e).strip().lower()
+            if e and e not in out:
+                out.append(e)
+        return out
 
     @field_validator("is_18_plus")
     @classmethod

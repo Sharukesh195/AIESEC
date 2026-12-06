@@ -2,6 +2,8 @@
 
 Welcome to **Beyond the Bio**! This guide explains what the project is, the theory and math behind how it matches people, and how to set it up on your computer step by step—even if this is your first full-stack project.
 
+> **Branch `fixed-tables-36`:** this branch adapts the app to a **36-guest dinner with fixed tables of 4** (no rotating rounds). See [Fixed dinner seating](#fixed-dinner-seating-branch-fixed-tables-36) below.
+
 ---
 
 ## 1. What Is This Project?
@@ -266,3 +268,20 @@ npx playwright test
 3. **Each round:** Go to **Matching Control**, check that weights total `100%`, click **Preview Matches**, then **Generate Matches**, **Lock Matches**, and **Publish to Participants**.
 4. **Odd numbers:** If an odd guest is unmatched, use **Approve Group of 3** to place them into an eligible table.
 5. **After the event:** Review attendee feedback in **Feedback & Audit**, and after 30 days click **Purge Expired Raw Responses** to clear raw personality item answers.
+
+
+---
+
+## Fixed dinner seating (branch `fixed-tables-36`)
+
+The event is a 36-guest dinner, so guests stay at one table of 4 for the whole evening.
+
+**What changed**
+- **One round, "Dinner Tables"** (table capacity 4) replaces the three pair/circle rounds. Run migration `supabase/migrations/004_fixed_dinner_tables.sql` on Supabase.
+- **New engine `backend/app/services/seating.py`:** splits guests into tables of 4 (37 guests → one table of 5; 34 → two tables of 3; never a table of 1 or 2), deals talkative guests across tables first, then swaps guests between tables until no swap improves the total score. Every table gets at least one talkative guest when there are enough, and no table is all talkative.
+- **Talkative** = Mini-IPIP extraversion ≥ 3.5 of 5 (62.5%). Guests who skipped the personality quiz count as talkative if they chose "I usually start conversations".
+- **Companions apart:** registration asks "Coming with friends? Their emails". Those guests are never seated together (on top of organiser do-not-pair rules).
+- **Seat before arrival:** seating no longer needs check-in, so cards can be printed in advance. Set `SEATING_REQUIRES_CHECK_IN=true` to bring back the old behaviour.
+- **"Topic I could talk about for hours"** now adds a small bonus (up to 10 points) when two guests' answers share words.
+
+**Matching quality on 36 synthetic guests (10 runs):** the worst table's score rose from as low as 36 to 49–56, and the number of tables without a talkative guest dropped from 1–5 to 0. It runs in under a second.

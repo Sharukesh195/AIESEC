@@ -51,6 +51,7 @@ def register_participant(
                 "is_18_plus": payload.is_18_plus,
                 "organisation": payload.organisation.strip() if payload.organisation else None,
                 "preferred_languages": payload.preferred_languages,
+                "companion_emails": [e for e in payload.companion_emails if e != verified_email.lower()],
             },
             consents={
                 "code_of_conduct_accepted": payload.code_of_conduct_accepted,

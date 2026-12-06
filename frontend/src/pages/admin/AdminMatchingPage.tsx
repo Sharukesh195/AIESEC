@@ -112,6 +112,7 @@ export function AdminMatchingPage() {
         preview_only: boolean
         matches: AdminMatch[]
         unmatched: UnmatchedItem[]
+        warnings?: string[]
       }>(
         `/api/admin/rounds/${selectedRoundId}/generate`,
         { method: 'POST', body: JSON.stringify({ weights, preview_only: previewOnly }) },
@@ -120,9 +121,15 @@ export function AdminMatchingPage() {
       if (previewOnly) {
         setPreviewMatches(res.matches)
         setUnmatched(res.unmatched)
-        setMessage(`Preview ready: ${res.matches.length} tables, ${res.unmatched.length} unmatched.`)
+        setMessage(
+          `Preview ready: ${res.matches.length} tables, ${res.unmatched.length} unseated.` +
+            (res.warnings?.length ? ` Note: ${res.warnings.join(' ')}` : '')
+        )
       } else {
-        setMessage(`Generated ${res.matches.length} tables as draft.`)
+        setMessage(
+          `Generated ${res.matches.length} tables as draft.` +
+            (res.warnings?.length ? ` Note: ${res.warnings.join(' ')}` : '')
+        )
         await loadRounds()
         await loadRoundMatches(selectedRoundId)
       }
@@ -480,7 +487,7 @@ export function AdminMatchingPage() {
       {unmatched.length > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-3xl p-6 space-y-3">
           <h3 className="font-serif text-lg font-semibold text-amber-950">
-            Unmatched Checked-In Participants ({unmatched.length})
+            Unseated Participants ({unmatched.length})
           </h3>
           <ul className="space-y-1.5 text-xs text-amber-950">
             {unmatched.map((u) => (

@@ -146,6 +146,7 @@ class SqliteRepository:
                     is_18_plus INTEGER NOT NULL CHECK (is_18_plus = 1),
                     organisation TEXT,
                     preferred_languages TEXT NOT NULL,
+                    companion_emails TEXT NOT NULL DEFAULT '[]',
                     status TEXT NOT NULL DEFAULT 'registered',
                     checked_in INTEGER NOT NULL DEFAULT 0,
                     checked_in_at TEXT,
@@ -341,6 +342,10 @@ class SqliteRepository:
                 );
                 """
             )
+            # Older local databases were created before companion_emails existed
+            cols = {r[1] for r in cur.execute("PRAGMA table_info(participants)").fetchall()}
+            if "companion_emails" not in cols:
+                cur.execute("ALTER TABLE participants ADD COLUMN companion_emails TEXT NOT NULL DEFAULT '[]'")
             self._seed_defaults(cur)
             self._conn.commit()
 
@@ -363,11 +368,11 @@ class SqliteRepository:
                     "Beyond the Bio",
                     "An AIESEC Experience",
                     "Strangers today. Stories tomorrow.",
-                    "60 people. Meaningful conversations. Connections beyond the ordinary.",
+                    "36 people. 9 tables. Conversations beyond the ordinary.",
                     "Café Venue To Be Announced (Editable in Admin)",
                     "Address Configurable in Admin Dashboard",
                     "Date & Time To Be Announced",
-                    60,
+                    36,
                     20,
                     30,
                     "1.0",
@@ -378,9 +383,7 @@ class SqliteRepository:
             )
             now = utc_now_iso()
             rounds = [
-                (1, "The Comfort Match", "comfort", 2, {"interests": 35, "conversation": 30, "personality": 20, "goals": 15}),
-                (2, "The Unexpected Match", "unexpected", 2, {"interests": 30, "conversation": 30, "personality": 25, "goals": 15}),
-                (3, "The Connection Circle", "circle", 4, {"interests": 35, "conversation": 30, "personality": 20, "goals": 15}),
+                (1, "Dinner Tables", "circle", 4, {"interests": 35, "conversation": 30, "personality": 20, "goals": 15}),
             ]
             for num, name, rtype, cap, weights in rounds:
                 cur.execute(
@@ -411,6 +414,7 @@ class SqliteRepository:
         d["is_18_plus"] = bool(d["is_18_plus"])
         d["checked_in"] = bool(d["checked_in"])
         d["preferred_languages"] = json.loads(d["preferred_languages"])
+        d["companion_emails"] = json.loads(d.get("companion_emails") or "[]")
         return d
 
     def _row_to_round(self, row: sqlite3.Row) -> Dict[str, Any]:
@@ -514,9 +518,9 @@ class SqliteRepository:
                 """
                 INSERT INTO participants (
                     id, event_id, user_id, participant_code, full_name, preferred_name,
-                    email, is_18_plus, organisation, preferred_languages, status,
+                    email, is_18_plus, organisation, preferred_languages, companion_emails, status,
                     checked_in, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'registered', 0, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'registered', 0, ?, ?)
                 """,
                 (
                     pid,
@@ -529,6 +533,7 @@ class SqliteRepository:
                     1 if payload["is_18_plus"] else 0,
                     payload.get("organisation"),
                     json.dumps(payload["preferred_languages"]),
+                    json.dumps(payload.get("companion_emails") or []),
                     now,
                     now,
                 ),
@@ -1323,6 +1328,7 @@ class SupabaseRepository:
             "is_18_plus": payload["is_18_plus"],
             "organisation": payload.get("organisation"),
             "preferred_languages": payload["preferred_languages"],
+            "companion_emails": payload.get("companion_emails") or [],
             "status": "registered",
             "checked_in": False,
         }

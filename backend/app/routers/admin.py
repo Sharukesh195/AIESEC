@@ -4,6 +4,8 @@ import threading
 from collections import Counter
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from dataclasses import replace as dc_replace
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.auth import AuthenticatedUser, require_organiser
@@ -21,9 +23,9 @@ from app.schemas.matching import (
 )
 from app.services.audit import record_audit
 from app.services.exports import export_participants_csv, export_round_tables_csv
+from app.services.seating import companion_exclusions, generate_fixed_tables
 from app.services.matcher import (
     canonical_pair,
-    generate_connection_circles,
     generate_pairwise_matching,
     score_group_members,
     validate_group_constraints,
@@ -445,17 +447,17 @@ def generate_round_matches(
         )
 
         matchables = load_matchable_participants(repo, event["id"])
-        excluded = _excluded_set(repo, event["id"])
+        excluded = _excluded_set(repo, event["id"]) | companion_exclusions(repo.list_participants(event["id"]))
         prior = collect_prior_pairs(repo, event["id"], rnd["round_number"])
 
-        if rnd["round_type"] == "circle" or int(rnd["table_capacity"]) >= 4:
-            result = generate_connection_circles(
+        if rnd["round_type"] == "circle" or int(rnd["table_capacity"]) >= 3:
+            # Fixed dinner seating: tables stay the same all evening and can be made before check-in
+            result = generate_fixed_tables(
                 matchables,
-                excluded_pairs=excluded,
-                prior_pairs=prior,
+                excluded_pairs=excluded | (set() if allow_repeat else prior),
                 weights=weights_dict,
-                target_size=int(rnd["table_capacity"]),
-                allow_repeat_matches=allow_repeat,
+                table_size=int(rnd["table_capacity"]),
+                require_check_in=settings.seating_requires_check_in,
             )
         else:
             result = generate_pairwise_matching(
@@ -486,6 +488,7 @@ def generate_round_matches(
             "matches": _hydrate_admin_matches(repo, saved_matches),
             "unmatched": result["unmatched"],
             "eligible_count": result["eligible_count"],
+            "warnings": result.get("warnings", []),
         }
 
 
@@ -531,7 +534,10 @@ def get_admin_round_matches(
             "languages": p["preferred_languages"],
         }
         for p in all_parts
-        if p["checked_in"] and p["status"] != "withdrawn" and p["status"] != "deleted" and p["id"] not in matched_ids
+        if (p["checked_in"] or not settings.seating_requires_check_in)
+        and p["status"] != "withdrawn"
+        and p["status"] != "deleted"
+        and p["id"] not in matched_ids
     ]
 
     return {
@@ -562,8 +568,11 @@ def manual_swap_or_assign(
             )
 
         matchables = load_matchable_participants(repo, event["id"])
+        if not settings.seating_requires_check_in and int(rnd["table_capacity"]) >= 3:
+            # Fixed seating is arranged before arrival, so treat everyone as present for swaps
+            matchables = [dc_replace(m, checked_in=True) for m in matchables]
         by_id = {m.id: m for m in matchables}
-        excluded = _excluded_set(repo, event["id"])
+        excluded = _excluded_set(repo, event["id"]) | companion_exclusions(repo.list_participants(event["id"]))
         prior = collect_prior_pairs(repo, event["id"], rnd["round_number"])
         allow_repeat = bool(rnd["allow_repeat_matches"])
         matches = repo.get_round_matches(round_id)

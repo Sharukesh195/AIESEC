@@ -69,11 +69,11 @@ export function LandingPage() {
           name: 'Beyond the Bio',
           subtitle: 'An AIESEC Experience',
           headline: 'Strangers today. Stories tomorrow.',
-          supporting_text: '60 people. Meaningful conversations. Connections beyond the ordinary.',
+          supporting_text: '36 people. 9 tables. Conversations beyond the ordinary.',
           venue_name: 'Venue Configurable by Organiser',
           venue_address: 'Details shared upon confirmation',
           event_date: 'Date Configurable by Organiser',
-          capacity: 60,
+          capacity: 36,
           round_duration_minutes: 20,
           raw_response_retention_days: 30,
         })
@@ -109,7 +109,7 @@ export function LandingPage() {
 
             <p className="text-lg sm:text-xl text-teal-deep/80 max-w-xl leading-relaxed">
               {eventInfo?.supporting_text ||
-                '60 people. Meaningful conversations. Connections beyond the ordinary.'}
+                '36 people. 9 tables. Conversations beyond the ordinary.'}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
@@ -130,7 +130,7 @@ export function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-6 pt-3 text-xs sm:text-sm text-teal-deep/75">
               <span className="inline-flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-coffee" /> ~{eventInfo?.capacity || 60} Curated Guests
+                <Users className="w-4 h-4 text-coffee" /> ~{eventInfo?.capacity || 36} Curated Guests
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Coffee className="w-4 h-4 text-coffee" /> Guided Café Rounds
@@ -152,7 +152,7 @@ export function LandingPage() {
               <div className="mt-4 pt-4 border-t border-cream-200 flex items-center justify-between text-xs text-teal-deep/75">
                 <span className="font-medium">Warm conversations, thoughtfully paired</span>
                 <span className="px-2.5 py-1 rounded-full bg-cream-200 font-semibold text-coffee-dark">
-                  {eventInfo?.round_duration_minutes || 20} min / round
+                  4 guests / table
                 </span>
               </div>
             </div>
@@ -180,7 +180,7 @@ export function LandingPage() {
               Real conversations deserve better than a two-line bio.
             </h2>
             <p className="text-teal-deep/80 leading-relaxed">
-              <strong>Beyond the Bio</strong> brings together around 60 curious young adults (18+) in a welcoming local café. Instead of leaving you to wander the room wondering who to talk to, we thoughtfully pair you for relaxed one-on-one chats across themed rounds—built around shared interests, conversation pace, and cultural curiosity.
+              <strong>Beyond the Bio</strong> brings together around 36 curious young adults (18+) for a phone-free dinner in a welcoming local café. Instead of leaving you to wander the room wondering who to talk to, we seat you at a table of 4 with people who share your interests, mixing talkers and listeners so the conversation flows all evening.
             </p>
             <p className="text-teal-deep/80 leading-relaxed">
               Whether you are here to make genuine friends, exchange global perspectives, or step gently outside your comfort zone, every table comes with tailored conversation starters so you can dive straight into stories that matter.
@@ -215,12 +215,12 @@ export function LandingPage() {
             {
               icon: MessageCircle,
               title: '3. Smart Compatibility',
-              text: 'Our server-side NetworkX optimiser pairs checked-in guests who share a language, weighing interests, conversation pace, and goals.',
+              text: 'Our matching engine seats you with guests who share a language, weighing interests, conversation style, and goals, and balancing talkers and listeners at every table.',
             },
             {
               icon: HeartHandshake,
               title: '4. Meet at Your Table',
-              text: 'When a round opens, reveal your table number, partner’s preferred name, and tailored conversation starters.',
+              text: 'On the day, reveal your table number, your tablemates’ preferred names, and tailored conversation starters.',
             },
           ].map((step) => (
             <div
@@ -255,7 +255,7 @@ export function LandingPage() {
                   ✓
                 </span>
                 <span>
-                  <strong>No awkward cold approaches:</strong> Every round assigns clear table numbers and gentle icebreakers.
+                  <strong>No awkward cold approaches:</strong> Every guest gets a clear table number and gentle icebreakers.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -282,19 +282,19 @@ export function LandingPage() {
             <div className="space-y-4">
               {[
                 {
-                  badge: 'Round 1',
-                  name: 'The Comfort Match',
-                  desc: 'Ease into the café with someone who shares your interests and conversational cadence.',
+                  badge: 'Arrive',
+                  name: 'Find Your Table',
+                  desc: 'Check in, put your phone away, and head to the table on your card.',
                 },
                 {
-                  badge: 'Round 2',
-                  name: 'The Unexpected Match',
-                  desc: 'Fresh pairings with complementary perspectives (when both guests welcome variety) and zero repeat matches.',
+                  badge: 'Dinner',
+                  name: 'Your Table of 4',
+                  desc: 'Share a meal with three guests matched on interests, with a mix of talkers and listeners.',
                 },
                 {
-                  badge: 'Round 3',
-                  name: 'The Connection Circle',
-                  desc: 'Small café table circles of 4–6 guests to weave stories together before wrapping up.',
+                  badge: 'After',
+                  name: 'Stay in Touch',
+                  desc: 'Swap contacts only if both of you opt in.',
                 },
               ].map((r) => (
                 <div key={r.badge} className="flex gap-4 items-start bg-white/5 rounded-2xl p-4">
