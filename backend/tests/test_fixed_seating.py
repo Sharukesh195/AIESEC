@@ -138,3 +138,11 @@ def test_companion_exclusions_by_email():
         {"id": "c", "email": "c@x.com", "companion_emails": ["nobody@x.com", "C@x.com"], "status": "assessed"},
     ]
     assert companion_exclusions(rows) == {canonical_pair("a", "b")}
+
+
+def test_scarce_talkative_guests_are_spread_one_per_table():
+    ps = guests(36, seed=5, n_talkative=7)
+    by = {p.id: p for p in ps}
+    tables = members(generate_fixed_tables(ps, set(), W))
+    counts = [sum(is_talkative(by[x]) for x in t) for t in tables]
+    assert counts.count(0) == 2 and max(counts) == 1

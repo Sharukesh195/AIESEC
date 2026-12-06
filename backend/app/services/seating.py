@@ -105,7 +105,6 @@ class _Problem:
             self.comp[(i, j)] = comp
             v = comp["total_score"] + TOPIC_BONUS * topic_similarity(a.talk_for_hours_topic, b.talk_for_hours_topic)
             self.value[i][j] = self.value[j][i] = v
-        self.enough_talkers = False  # set by caller
 
     def table_value(self, t: Sequence[int]) -> float:
         if len(t) < 2:
@@ -118,7 +117,7 @@ class _Problem:
                 bad += 1
         score = total / pairs - VIOLATION_PENALTY * bad
         talkers = sum(self.talk[i] for i in t)
-        if self.enough_talkers and talkers == 0:
+        if talkers == 0:  # also when talkers are scarce, so they spread one per table
             score -= NO_TALKER_PENALTY
         if talkers == len(t):
             score -= ALL_TALKERS_PENALTY
@@ -229,8 +228,7 @@ def generate_fixed_tables(
         prob = _Problem(seatable, excluded_pairs, weights)
         sizes = table_sizes(len(seatable), table_size)
         n_talkers = sum(prob.talk)
-        prob.enough_talkers = n_talkers >= len(sizes)
-        if not prob.enough_talkers:
+        if n_talkers < len(sizes):
             warnings.append(
                 f"Only {n_talkers} talkative guests for {len(sizes)} tables, so some tables will have none."
             )

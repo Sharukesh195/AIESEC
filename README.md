@@ -284,4 +284,4 @@ The event is a 36-guest dinner, so guests stay at one table of 4 for the whole e
 - **Seat before arrival:** seating no longer needs check-in, so cards can be printed in advance. Set `SEATING_REQUIRES_CHECK_IN=true` to bring back the old behaviour.
 - **"Topic I could talk about for hours"** now adds a small bonus (up to 10 points) when two guests' answers share words.
 
-**Matching quality on 36 synthetic guests (10 runs):** the worst table's score rose from as low as 36 to 49–56, and the number of tables without a talkative guest dropped from 1–5 to 0. It runs in under a second.
+**Matching quality on 36 synthetic guests (10 runs):** the worst table's score rose from 38–55 to 49–59. Tables without a talkative guest dropped from up to 4 per run to 0, except the run with only 7 talkative guests for 9 tables, where 2 tables have none (the fewest possible; each of the 7 gets their own table). It runs in under a second.
