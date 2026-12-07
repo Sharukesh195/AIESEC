@@ -177,3 +177,55 @@ def test_do_not_pair_is_never_broken_even_when_unavoidable():
     res = generate_fixed_tables(ps, excl, W)
     assert _clashes(res, ps, excl) == []
     assert len(res["unmatched"]) == 1 and res["unmatched"][0]["id"] in ("id000", "id001")
+
+
+@pytest.mark.parametrize("size", [3, 4, 5, 6, 7, 8])
+def test_table_sizes_never_leave_a_table_of_1_or_2(size):
+    for n in range(3, 80):
+        sizes = table_sizes(n, size)
+        assert sum(sizes) == n and min(sizes) >= 3, (n, size, sizes)
+    assert table_sizes(7, 5) == [4, 3] and table_sizes(8, 6) == [4, 4]
+
+
+def test_unknown_companion_emails_are_reported():
+    from app.services.seating import unknown_companion_emails
+
+    rows = [
+        {"id": "a", "participant_code": "AIE001", "email": "a@x.com", "companion_emails": ["b@x.com", "Typo@x.com "], "status": "assessed"},
+        {"id": "b", "participant_code": "AIE002", "email": "b@x.com", "companion_emails": [], "status": "assessed"},
+    ]
+    assert unknown_companion_emails(rows) == [("AIE001", "typo@x.com")]
+
+
+def test_only_circle_or_4_plus_rounds_use_fixed_tables():
+    from app.routers.admin import _uses_fixed_tables
+
+    assert _uses_fixed_tables({"round_type": "circle", "table_capacity": 4})
+    assert _uses_fixed_tables({"round_type": "comfort", "table_capacity": 4})
+    assert not _uses_fixed_tables({"round_type": "comfort", "table_capacity": 3})
+    assert not _uses_fixed_tables({"round_type": "unexpected", "table_capacity": 2})
+
+
+def test_old_local_database_is_upgraded_to_one_dinner_round(tmp_path):
+    from app.db import SqliteRepository
+
+    path = str(tmp_path / "old.sqlite3")
+    repo = SqliteRepository(path)
+    c = repo._conn
+    ev = c.execute("SELECT id FROM events").fetchone()[0]
+    c.execute("UPDATE events SET capacity = 60 WHERE id = ?", (ev,))
+    c.execute("UPDATE event_rounds SET name = 'The Connection Circle', round_number = 3 WHERE event_id = ?", (ev,))
+    for num, rtype in ((1, "comfort"), (2, "unexpected")):
+        c.execute(
+            "INSERT INTO event_rounds (id, event_id, round_number, name, round_type, table_capacity, duration_minutes,"
+            " allow_repeat_matches, weights, status, created_at, updated_at)"
+            " VALUES (?, ?, ?, ?, ?, 2, 20, 0, '{}', 'draft', 'x', 'x')",
+            (f"r{num}", ev, num, f"Old {rtype}", rtype),
+        )
+    c.commit()
+    c.close()
+
+    upgraded = SqliteRepository(path)
+    rounds = upgraded.list_rounds(ev)
+    assert [(r["round_number"], r["name"], r["table_capacity"]) for r in rounds] == [(1, "Dinner Tables", 4)]
+    assert upgraded.get_active_event("beyond-the-bio")["capacity"] == 36

@@ -23,7 +23,7 @@ from app.schemas.matching import (
 )
 from app.services.audit import record_audit
 from app.services.exports import export_participants_csv, export_round_tables_csv
-from app.services.seating import companion_exclusions, generate_fixed_tables
+from app.services.seating import companion_exclusions, generate_fixed_tables, unknown_companion_emails
 from app.services.matcher import (
     canonical_pair,
     generate_pairwise_matching,
@@ -447,10 +447,11 @@ def generate_round_matches(
         )
 
         matchables = load_matchable_participants(repo, event["id"])
-        excluded = _excluded_set(repo, event["id"]) | companion_exclusions(repo.list_participants(event["id"]))
+        participant_rows = repo.list_participants(event["id"])
+        excluded = _excluded_set(repo, event["id"]) | companion_exclusions(participant_rows)
         prior = collect_prior_pairs(repo, event["id"], rnd["round_number"])
 
-        if rnd["round_type"] == "circle" or int(rnd["table_capacity"]) >= 3:
+        if _uses_fixed_tables(rnd):
             # Fixed dinner seating: tables stay the same all evening and can be made before check-in
             result = generate_fixed_tables(
                 matchables,
@@ -468,6 +469,11 @@ def generate_round_matches(
                 round_type=rnd["round_type"],
                 allow_repeat_matches=allow_repeat,
             )
+
+        result["warnings"] = result.get("warnings", []) + [
+            f"{code} listed {email} as a companion, but no guest registered with that email, so they can't be kept apart."
+            for code, email in unknown_companion_emails(participant_rows)
+        ]
 
         if payload.preview_only:
             return {"preview_only": True, "round": rnd, **result}
@@ -534,7 +540,7 @@ def get_admin_round_matches(
             "languages": p["preferred_languages"],
         }
         for p in all_parts
-        if (p["checked_in"] or not settings.seating_requires_check_in)
+        if (p["checked_in"] or (_uses_fixed_tables(rnd) and not settings.seating_requires_check_in))
         and p["status"] != "withdrawn"
         and p["status"] != "deleted"
         and p["id"] not in matched_ids
@@ -547,10 +553,15 @@ def get_admin_round_matches(
     }
 
 
+def _uses_fixed_tables(rnd: Dict[str, Any]) -> bool:
+    """Circle rounds and rounds of 4+ per table use fixed dinner seating; smaller rounds are pairs."""
+    return rnd["round_type"] == "circle" or int(rnd["table_capacity"]) >= 4
+
+
 def _hard_rule_context(repo: Any, event: Dict[str, Any], rnd: Dict[str, Any], settings: Settings):
     """Guests by id, forbidden pairs, earlier-round pairs and the repeat setting for a round."""
     matchables = load_matchable_participants(repo, event["id"])
-    if not settings.seating_requires_check_in and int(rnd["table_capacity"]) >= 3:
+    if not settings.seating_requires_check_in and _uses_fixed_tables(rnd):
         # Fixed seating is arranged before arrival, so treat everyone as present
         matchables = [dc_replace(m, checked_in=True) for m in matchables]
     excluded = _excluded_set(repo, event["id"]) | companion_exclusions(repo.list_participants(event["id"]))

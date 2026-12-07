@@ -2,6 +2,16 @@ from typing import List, Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
+def _normalize_emails(emails: List[str]) -> List[str]:
+    """Lowercase, trim and de-duplicate, keeping the order guests typed them in."""
+    out: List[str] = []
+    for e in emails:
+        e = str(e).strip().lower()
+        if e and e not in out:
+            out.append(e)
+    return out
+
+
 class ParticipantRegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=120)
     preferred_name: str = Field(..., min_length=1, max_length=60)
@@ -18,12 +28,7 @@ class ParticipantRegisterRequest(BaseModel):
     @field_validator("companion_emails")
     @classmethod
     def normalize_companions(cls, emails: List[str]) -> List[str]:
-        out: List[str] = []
-        for e in emails:
-            e = str(e).strip().lower()
-            if e and e not in out:
-                out.append(e)
-        return out
+        return _normalize_emails(emails)
 
     @field_validator("is_18_plus")
     @classmethod
@@ -62,6 +67,13 @@ class ParticipantUpdateRequest(BaseModel):
     consent_personality_profiling: Optional[bool] = None
     displayed_archetype: Optional[str] = Field(default=None, max_length=60)
     archetype_hidden: Optional[bool] = None
+    # Replaces the whole list; send [] to clear it
+    companion_emails: Optional[List[EmailStr]] = Field(default=None, max_length=5)
+
+    @field_validator("companion_emails")
+    @classmethod
+    def normalize_companions(cls, emails: Optional[List[str]]) -> Optional[List[str]]:
+        return None if emails is None else _normalize_emails(emails)
 
 
 class ParticipantSummaryResponse(BaseModel):

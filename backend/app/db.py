@@ -358,8 +358,46 @@ class SqliteRepository:
             cols = {r[1] for r in cur.execute("PRAGMA table_info(participants)").fetchall()}
             if "companion_emails" not in cols:
                 cur.execute("ALTER TABLE participants ADD COLUMN companion_emails TEXT NOT NULL DEFAULT '[]'")
+            self._upgrade_to_dinner_tables(cur)
             self._seed_defaults(cur)
             self._conn.commit()
+
+    def _upgrade_to_dinner_tables(self, cur: sqlite3.Cursor) -> None:
+        """Local databases made before the dinner-tables change get the same updates as
+        supabase/migrations/004. Runs once: it looks for the old circle round's name."""
+        ev = cur.execute("SELECT id FROM events WHERE slug = 'beyond-the-bio'").fetchone()
+        if not ev or not cur.execute(
+            "SELECT 1 FROM event_rounds WHERE event_id = ? AND round_type = 'circle' AND name = 'The Connection Circle'",
+            (ev[0],),
+        ).fetchone():
+            return
+        cur.execute(
+            "UPDATE events SET capacity = 36, supporting_text = '36 people. 9 tables. Conversations beyond the ordinary.' WHERE id = ?",
+            (ev[0],),
+        )
+        cur.execute(
+            """
+            DELETE FROM event_rounds
+            WHERE event_id = ? AND round_type IN ('comfort', 'unexpected')
+              AND NOT EXISTS (SELECT 1 FROM match_assignments ma WHERE ma.round_id = event_rounds.id)
+            """,
+            (ev[0],),
+        )
+        cur.execute(
+            "UPDATE event_rounds SET name = 'Dinner Tables', table_capacity = 4 WHERE event_id = ? AND round_type = 'circle'",
+            (ev[0],),
+        )
+        cur.execute(
+            """
+            UPDATE event_rounds SET round_number = 1
+            WHERE event_id = ? AND round_type = 'circle'
+              AND NOT EXISTS (
+                  SELECT 1 FROM event_rounds o
+                  WHERE o.event_id = event_rounds.event_id AND o.round_number = 1 AND o.id <> event_rounds.id
+              )
+            """,
+            (ev[0],),
+        )
 
     def _seed_defaults(self, cur: sqlite3.Cursor) -> None:
         ev = cur.execute("SELECT id FROM events WHERE slug = 'beyond-the-bio'").fetchone()

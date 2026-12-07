@@ -20,10 +20,18 @@ WHERE er.event_id = e.id
   AND er.round_type IN ('comfort', 'unexpected')
   AND NOT EXISTS (SELECT 1 FROM public.match_assignments ma WHERE ma.round_id = er.id);
 
+-- Renaming and resizing the circle round is safe even if it already has matches.
 UPDATE public.event_rounds er
-SET round_number = 1,
-    name = 'Dinner Tables',
+SET name = 'Dinner Tables',
     table_capacity = 4
+FROM public.events e
+WHERE er.event_id = e.id
+  AND e.slug = 'beyond-the-bio'
+  AND er.round_type = 'circle';
+
+-- It becomes round 1 only once no other round holds that number.
+UPDATE public.event_rounds er
+SET round_number = 1
 FROM public.events e
 WHERE er.event_id = e.id
   AND e.slug = 'beyond-the-bio'
@@ -32,6 +40,19 @@ WHERE er.event_id = e.id
       SELECT 1 FROM public.event_rounds other
       WHERE other.event_id = er.event_id AND other.round_number = 1 AND other.id <> er.id
   );
+
+-- Say so if an old pair round was kept because it has matches (e.g. from a dry run).
+DO $$
+DECLARE kept INTEGER;
+BEGIN
+    SELECT count(*) INTO kept
+    FROM public.event_rounds er
+    JOIN public.events e ON e.id = er.event_id
+    WHERE e.slug = 'beyond-the-bio' AND er.round_type IN ('comfort', 'unexpected');
+    IF kept > 0 THEN
+        RAISE WARNING '% old pair round(s) were kept because they already have matches. If those matches are only test data, delete them from public.match_assignments and run this migration again, so only "Dinner Tables" is left.', kept;
+    END IF;
+END $$;
 
 -- 4. Guests no longer write their participant row directly with the public key.
 --    The backend (service role, which bypasses RLS) does every write and validates it,

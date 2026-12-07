@@ -113,6 +113,9 @@ def update_my_registration(
         part_updates["organisation"] = payload.organisation.strip() or None
     if payload.preferred_languages is not None:
         part_updates["preferred_languages"] = payload.preferred_languages
+    if payload.companion_emails is not None:
+        own_email = str(participant["email"]).strip().lower()
+        part_updates["companion_emails"] = [e for e in payload.companion_emails if e != own_email]
 
     if part_updates:
         participant = repo.update_participant(participant["id"], part_updates)

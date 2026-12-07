@@ -41,21 +41,19 @@ _STOPWORDS = {
 def table_sizes(n: int, size: int = 4) -> List[int]:
     """Split n guests into tables of `size`, never leaving a table of 1 or 2.
 
-    For size 4: remainder 1 -> one table of 5, remainder 2 -> two tables of 3,
-    remainder 3 -> one table of 3.
+    One guest left over joins a table (size + 1); two or more left over get one more table,
+    with guests spread evenly. For size 4: remainder 1 -> one table of 5, remainder 2 ->
+    two tables of 3, remainder 3 -> one table of 3. If an extra table would leave tables
+    under 3 (e.g. 5 guests at size 3), the leftovers join the existing tables instead.
     """
     if n <= 0:
         return []
     if n <= size + 1:
         return [n]
     full, rem = divmod(n, size)
-    if rem == 0:
-        return [size] * full
-    if rem == 1:
-        return [size] * (full - 1) + [size + 1]
-    if rem == 2 and size == 4:
-        return [size] * (full - 1) + [3, 3]
-    return [size] * full + [rem]
+    count = full if rem <= 1 or n // (full + 1) < 3 else full + 1
+    base, extra = divmod(n, count)
+    return [base + 1] * extra + [base] * (count - extra)
 
 
 def is_talkative(p: MatchableParticipant) -> bool:
@@ -78,17 +76,30 @@ def topic_similarity(a: Optional[str], b: Optional[str]) -> float:
     return len(ta & tb) / len(ta | tb)
 
 
-def companion_exclusions(participant_rows: Iterable[Dict[str, Any]]) -> Set[Tuple[str, str]]:
-    """Pairs of guests who said they are coming together (matched by email)."""
+def _companion_links(participant_rows: Iterable[Dict[str, Any]]) -> List[Tuple[Dict[str, Any], str, Optional[str]]]:
+    """(guest row, companion email, id of the guest with that email or None) for every listed companion."""
     rows = [r for r in participant_rows if r.get("status") != "deleted"]
     by_email = {str(r["email"]).strip().lower(): r["id"] for r in rows}
-    pairs: Set[Tuple[str, str]] = set()
+    links = []
     for r in rows:
         for email in r.get("companion_emails") or []:
-            other = by_email.get(str(email).strip().lower())
-            if other and other != r["id"]:
-                pairs.add(canonical_pair(r["id"], other))
-    return pairs
+            email = str(email).strip().lower()
+            links.append((r, email, by_email.get(email)))
+    return links
+
+
+def companion_exclusions(participant_rows: Iterable[Dict[str, Any]]) -> Set[Tuple[str, str]]:
+    """Pairs of guests who said they are coming together (matched by email)."""
+    return {
+        canonical_pair(r["id"], other)
+        for r, _, other in _companion_links(participant_rows)
+        if other and other != r["id"]
+    }
+
+
+def unknown_companion_emails(participant_rows: Iterable[Dict[str, Any]]) -> List[Tuple[str, str]]:
+    """(participant code, email) for companion emails no registered guest uses, so organisers can check them."""
+    return [(r["participant_code"], email) for r, email, other in _companion_links(participant_rows) if other is None]
 
 
 class _Problem:
@@ -242,7 +253,7 @@ def generate_fixed_tables(
     restarts: int = 5,
 ) -> Dict[str, Any]:
     """Seat everyone at fixed tables. Same output shape as the other matchers, plus `warnings`."""
-    table_size = max(3, min(6, int(table_size)))
+    table_size = max(3, int(table_size))  # the round schema caps capacity at 8
     active = [p for p in participants if p.status not in ("withdrawn", "deleted")]
     eligible = sorted(
         [p for p in active if p.checked_in or not require_check_in],

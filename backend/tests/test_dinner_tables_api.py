@@ -82,3 +82,26 @@ def test_deleting_a_guest_removes_their_email_from_companion_lists(client, test_
 def _organiser(test_repo):
     test_repo.set_user_role("organiser-1", "organiser")
     return auth_headers("organiser-1", "org@example.com")
+
+
+def test_generate_warns_about_companion_emails_that_match_no_guest(client, test_repo):
+    _register_and_complete(client, "g-0", "g0@example.com", "G0", companions=["nobody@example.com"])
+    for i in range(1, 4):
+        _register_and_complete(client, f"g-{i}", f"g{i}@example.com", f"G{i}")
+    h = _organiser(test_repo)
+    rnd = client.get("/api/admin/rounds", headers=h).json()[0]
+    warnings = client.post(f"/api/admin/rounds/{rnd['id']}/generate", headers=h, json={}).json()["warnings"]
+    assert any("nobody@example.com" in w and "no guest registered" in w for w in warnings)
+
+
+def test_guests_can_update_their_companion_emails(client, test_repo):
+    _register_and_complete(client, "g-0", "g0@example.com", "G0")
+    guest = auth_headers("g-0", "g0@example.com")
+    res = client.patch("/api/participants/me", headers=guest, json={"companion_emails": [" Friend@Example.com", "g0@example.com"]})
+    assert res.status_code == 200, res.text
+    event_id = client.get("/api/admin/rounds", headers=_organiser(test_repo)).json()[0]["event_id"]
+    me = next(p for p in test_repo.list_participants(event_id) if p["email"] == "g0@example.com")
+    assert me["companion_emails"] == ["friend@example.com"]
+
+    too_many = [f"f{i}@example.com" for i in range(6)]
+    assert client.patch("/api/participants/me", headers=guest, json={"companion_emails": too_many}).status_code == 422
