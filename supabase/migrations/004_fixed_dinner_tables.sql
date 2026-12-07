@@ -32,3 +32,20 @@ WHERE er.event_id = e.id
       SELECT 1 FROM public.event_rounds other
       WHERE other.event_id = er.event_id AND other.round_number = 1 AND other.id <> er.id
   );
+
+-- 4. Guests no longer write their participant row directly with the public key.
+--    The backend (service role, which bypasses RLS) does every write and validates it,
+--    and the frontend only uses Supabase for sign-in. Without this, a signed-in guest could
+--    set their own checked_in, status or companion_emails through PostgREST.
+--    Guests can still read their own row (participants_select_own is unchanged).
+--    Rollback: re-run the participants_insert_own / participants_update_own blocks of 002.
+DROP POLICY IF EXISTS participants_insert_own ON public.participants;
+DROP POLICY IF EXISTS participants_update_own ON public.participants;
+
+-- 5. Same limit as the registration form: at most 5 companion emails of normal length.
+ALTER TABLE public.participants DROP CONSTRAINT IF EXISTS participants_companion_emails_limit;
+ALTER TABLE public.participants
+    ADD CONSTRAINT participants_companion_emails_limit CHECK (
+        cardinality(companion_emails) <= 5
+        AND char_length(array_to_string(companion_emails, '')) <= 5 * 254
+    );

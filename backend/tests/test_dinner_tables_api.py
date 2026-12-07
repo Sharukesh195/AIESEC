@@ -33,3 +33,52 @@ def test_36_guests_seated_at_9_tables_before_check_in_with_companions_apart(clie
     stored = {p["id"]: p for p in test_repo.list_participants(rounds[0]["event_id"])}
     assert stored[g0]["companion_emails"] == ["guest1@example.com"]
     assert not any(g0 in t and g1 in t for t in tables)
+
+
+def _dinner_round(client, test_repo, n):
+    ids = [_register_and_complete(client, f"g-{i}", f"g{i}@example.com", f"G{i}")["id"] for i in range(n)]
+    test_repo.set_user_role("organiser-1", "organiser")
+    h = auth_headers("organiser-1", "org@example.com")
+    rnd = client.get("/api/admin/rounds", headers=h).json()[0]
+    res = client.post(f"/api/admin/rounds/{rnd['id']}/generate", headers=h, json={})
+    assert res.status_code == 200, res.text
+    return ids, h, rnd["id"], res.json()["matches"]
+
+
+def test_guests_only_see_their_table_after_check_in(client, test_repo):
+    ids, h, round_id, _ = _dinner_round(client, test_repo, 4)
+    assert client.post(f"/api/admin/rounds/{round_id}/publish", headers=h).status_code == 200
+
+    guest = auth_headers("g-0", "g0@example.com")
+    before = client.get("/api/matches/current", headers=guest).json()
+    assert before["matches"] == [] and "check in" in before["status_message"].lower()
+
+    client.patch(f"/api/admin/participants/{ids[0]}", headers=h, json={"checked_in": True})
+    after = client.get("/api/matches/current", headers=guest).json()
+    assert len(after["matches"]) == 1 and len(after["matches"][0]["partners"]) == 3
+
+
+def test_lock_and_publish_refuse_a_table_that_breaks_a_rule_added_later(client, test_repo):
+    ids, h, round_id, matches = _dinner_round(client, test_repo, 4)
+    a, b = [m["id"] for m in matches[0]["members"]][:2]
+    created = client.post("/api/admin/exclusions", headers=h, json={"participant_a_id": a, "participant_b_id": b})
+    assert created.status_code == 201, created.text
+
+    for action in ("lock", "publish"):
+        res = client.post(f"/api/admin/rounds/{round_id}/{action}", headers=h)
+        assert res.status_code == 409 and "do-not-pair" in res.json()["detail"]
+
+
+def test_deleting_a_guest_removes_their_email_from_companion_lists(client, test_repo):
+    _register_and_complete(client, "g-0", "g0@example.com", "G0", companions=["g1@example.com", "g2@example.com"])
+    _register_and_complete(client, "g-1", "g1@example.com", "G1")
+    assert client.delete("/api/participants/me", headers=auth_headers("g-1", "g1@example.com")).status_code in (200, 204)
+
+    event_id = client.get("/api/admin/rounds", headers=_organiser(test_repo)).json()[0]["event_id"]
+    g0 = next(p for p in test_repo.list_participants(event_id) if p["email"] == "g0@example.com")
+    assert g0["companion_emails"] == ["g2@example.com"]
+
+
+def _organiser(test_repo):
+    test_repo.set_user_role("organiser-1", "organiser")
+    return auth_headers("organiser-1", "org@example.com")

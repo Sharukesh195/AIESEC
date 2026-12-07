@@ -40,6 +40,18 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _forget_companion_email(repo: Any, deleted: Dict[str, Any]) -> None:
+    """After a guest deletes their data, drop their email from other guests' companion lists."""
+    email = str(deleted.get("email") or "").strip().lower()
+    if not email:
+        return
+    for p in repo.list_participants(deleted["event_id"]):
+        emails = p.get("companion_emails") or []
+        kept = [e for e in emails if str(e).strip().lower() != email]
+        if len(kept) != len(emails):
+            repo.update_participant(p["id"], {"companion_emails": kept})
+
+
 class RepositoryProtocol(Protocol):
     def get_user_role(self, user_id: str) -> str: ...
     def set_user_role(self, user_id: str, role: str, assigned_by: Optional[str] = None) -> None: ...
@@ -574,6 +586,9 @@ class SqliteRepository:
             if "preferred_languages" in updates and updates["preferred_languages"] is not None:
                 cols.append("preferred_languages = ?")
                 vals.append(json.dumps(updates["preferred_languages"]))
+            if "companion_emails" in updates and updates["companion_emails"] is not None:
+                cols.append("companion_emails = ?")
+                vals.append(json.dumps(updates["companion_emails"]))
             vals.append(participant_id)
             self._conn.execute(f"UPDATE participants SET {', '.join(cols)} WHERE id = ?", vals)
             self._conn.commit()
@@ -581,8 +596,11 @@ class SqliteRepository:
 
     def delete_participant_data(self, participant_id: str) -> None:
         with self._lock:
+            deleted = self.get_participant_by_id(participant_id)
             self._conn.execute("DELETE FROM participants WHERE id = ?", (participant_id,))
             self._conn.commit()
+            if deleted:
+                _forget_companion_email(self, deleted)
 
     def get_consents(self, participant_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
@@ -1353,7 +1371,10 @@ class SupabaseRepository:
         return self.get_participant_by_id(participant_id)  # type: ignore[return-value]
 
     def delete_participant_data(self, participant_id: str) -> None:
+        deleted = self.get_participant_by_id(participant_id)
         self.client.table("participants").delete().eq("id", participant_id).execute()
+        if deleted:
+            _forget_companion_email(self, deleted)
 
     def get_consents(self, participant_id: str) -> Optional[Dict[str, Any]]:
         res = self.client.table("consent_records").select("*").eq("participant_id", participant_id).limit(1).execute()

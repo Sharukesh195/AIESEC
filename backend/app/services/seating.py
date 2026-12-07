@@ -8,6 +8,8 @@ How it works:
    greedily with the best-fitting guest.
 3. A seeded local search keeps swapping two guests between tables whenever it raises the
    total score, so the last tables do not end up with "leftovers".
+4. Any guest who still breaks a hard rule is moved to a table where they break none, or
+   left unseated (with a warning naming them) so the organiser can seat them by hand.
 
 Hard rules (never broken): shared conversation language, organiser exclusions and
 companions (people who came together) never share a table.
@@ -164,6 +166,42 @@ def _improve(prob: _Problem, tables: List[List[int]], rng: random.Random, iters:
     return tables
 
 
+def _enforce_hard_rules(prob: _Problem, tables: List[List[int]], max_size: int) -> Tuple[List[List[int]], List[int]]:
+    """Make sure no table breaks a hard rule; returns (tables, guests who could not be seated).
+
+    Guests are taken out of a table while it breaks a rule (the one with the most clashes
+    first), tables left with fewer than 3 guests are broken up, and every guest taken out
+    is re-seated at the smallest table where they break no rule, or else left unseated.
+    """
+    tables = [list(t) for t in tables]
+    loose: List[int] = []
+    for t in tables:
+        while prob.violations(t):
+            worst = max(
+                t,
+                key=lambda i: (
+                    sum(not prob.allowed[i][m] for m in t if m != i),
+                    -sum(prob.value[i][m] for m in t if m != i),
+                ),
+            )
+            t.remove(worst)
+            loose.append(worst)
+    if len(tables) > 1:
+        for t in tables:
+            if len(t) < 3:
+                loose.extend(t)
+                t.clear()
+    tables = [t for t in tables if t]
+    unseated: List[int] = []
+    for i in loose:
+        fits = [t for t in tables if len(t) < max_size and all(prob.allowed[i][m] for m in t)]
+        if fits:
+            min(fits, key=lambda t: (len(t), -sum(prob.value[i][m] for m in t) / len(t))).append(i)
+        else:
+            unseated.append(i)
+    return tables, unseated
+
+
 def _describe(prob: _Problem, t: List[int]) -> Dict[str, Any]:
     members = [prob.guests[i] for i in t]
     pair_scores = [prob.comp[(min(i, j), max(i, j))]["total_score"] for i, j in combinations(t, 2)]
@@ -219,8 +257,12 @@ def generate_fixed_tables(
             for q in eligible
         )
 
-    seatable = [p for p in eligible if has_partner(p)]
-    unseatable = [p for p in eligible if not has_partner(p)]
+    partnered = {p.id: has_partner(p) for p in eligible}
+    seatable = [p for p in eligible if partnered[p.id]]
+    unseatable = [p for p in eligible if not partnered[p.id]]
+    no_partner_reason = "No other guest shares a conversation language or every possible tablemate is excluded."
+    clash_reason = "Could not be seated without breaking a seating rule (language, do-not-pair or companions). Seat them by hand."
+    left_over: List[MatchableParticipant] = []
 
     tables_out: List[Dict[str, Any]] = []
     matches_out: List[Dict[str, Any]] = []
@@ -240,9 +282,13 @@ def generate_fixed_tables(
             score = sum(prob.table_value(t) for t in cand)
             if score > best_score + 1e-9:
                 best, best_score = cand, score
-        clashes = sum(prob.violations(t) for t in best)
-        if clashes:
-            warnings.append(f"{clashes} seating clash(es) could not be avoided. Fix them with a manual swap.")
+        best, dropped = _enforce_hard_rules(prob, best, max_size=table_size + 1)
+        left_over = sorted((seatable[i] for i in dropped), key=lambda p: (p.participant_code, p.id))
+        if left_over:
+            codes = ", ".join(p.participant_code for p in left_over)
+            warnings.append(
+                f"{len(left_over)} guest(s) could not be seated without breaking a seating rule: {codes}. Seat them by hand."
+            )
         ordered = [sorted(t, key=lambda i: (seatable[i].participant_code, seatable[i].id)) for t in best]
         ordered.sort(key=lambda t: (seatable[t[0]].participant_code, seatable[t[0]].id))
         for k, t in enumerate(ordered, start=1):
@@ -252,13 +298,9 @@ def generate_fixed_tables(
         unseatable = eligible
 
     unmatched = [
-        {
-            "id": p.id,
-            "participant_code": p.participant_code,
-            "preferred_name": p.preferred_name,
-            "reason": "No other guest shares a conversation language or every possible tablemate is excluded.",
-        }
-        for p in unseatable
+        {"id": p.id, "participant_code": p.participant_code, "preferred_name": p.preferred_name, "reason": reason}
+        for group, reason in ((unseatable, no_partner_reason), (left_over, clash_reason))
+        for p in group
     ]
     return {
         "tables": tables_out,

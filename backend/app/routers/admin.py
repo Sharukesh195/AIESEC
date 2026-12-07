@@ -547,6 +547,33 @@ def get_admin_round_matches(
     }
 
 
+def _hard_rule_context(repo: Any, event: Dict[str, Any], rnd: Dict[str, Any], settings: Settings):
+    """Guests by id, forbidden pairs, earlier-round pairs and the repeat setting for a round."""
+    matchables = load_matchable_participants(repo, event["id"])
+    if not settings.seating_requires_check_in and int(rnd["table_capacity"]) >= 3:
+        # Fixed seating is arranged before arrival, so treat everyone as present
+        matchables = [dc_replace(m, checked_in=True) for m in matchables]
+    excluded = _excluded_set(repo, event["id"]) | companion_exclusions(repo.list_participants(event["id"]))
+    prior = collect_prior_pairs(repo, event["id"], rnd["round_number"])
+    return {m.id: m for m in matchables}, excluded, prior, bool(rnd["allow_repeat_matches"])
+
+
+def _ensure_round_follows_hard_rules(repo: Any, event: Dict[str, Any], rnd: Dict[str, Any], settings: Settings) -> None:
+    """Refuse to lock or publish a table that breaks a hard rule, e.g. one added after generating."""
+    by_id, excluded, prior, allow_repeat = _hard_rule_context(repo, event, rnd, settings)
+    for m in repo.get_round_matches(rnd["id"]):
+        label = m.get("table_label") or f"Table {m.get('table_number')}"
+        if any(pid not in by_id for pid in m["member_ids"]):
+            err = "a guest at this table is no longer registered."
+        else:
+            err = validate_group_constraints(m["member_ids"], by_id, excluded, prior, allow_repeat)
+        if err:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"{label}: {err} Regenerate or fix the table with a manual swap first.",
+            )
+
+
 @router.post("/rounds/{round_id}/swap")
 def manual_swap_or_assign(
     round_id: str,
@@ -567,14 +594,7 @@ def manual_swap_or_assign(
                 detail="Cannot modify matches in a locked or published round.",
             )
 
-        matchables = load_matchable_participants(repo, event["id"])
-        if not settings.seating_requires_check_in and int(rnd["table_capacity"]) >= 3:
-            # Fixed seating is arranged before arrival, so treat everyone as present for swaps
-            matchables = [dc_replace(m, checked_in=True) for m in matchables]
-        by_id = {m.id: m for m in matchables}
-        excluded = _excluded_set(repo, event["id"]) | companion_exclusions(repo.list_participants(event["id"]))
-        prior = collect_prior_pairs(repo, event["id"], rnd["round_number"])
-        allow_repeat = bool(rnd["allow_repeat_matches"])
+        by_id, excluded, prior, allow_repeat = _hard_rule_context(repo, event, rnd, settings)
         matches = repo.get_round_matches(round_id)
 
         if payload.action == "swap":
@@ -649,6 +669,7 @@ def lock_round(
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Round is already published.")
         if not repo.get_round_matches(round_id):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Generate matches before locking.")
+        _ensure_round_follows_hard_rules(repo, event, rnd, settings)
         updated = repo.set_round_status(round_id, "locked")
         record_audit(repo, event["id"], user.user_id, "lock_round", "event_round", round_id, {})
         return updated
@@ -668,6 +689,7 @@ def publish_round(
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Round not found.")
         if not repo.get_round_matches(round_id):
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Generate matches before publishing.")
+        _ensure_round_follows_hard_rules(repo, event, rnd, settings)
         updated = repo.set_round_status(round_id, "published")
         record_audit(repo, event["id"], user.user_id, "publish_round", "event_round", round_id, {})
         return updated

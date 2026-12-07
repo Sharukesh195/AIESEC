@@ -74,9 +74,9 @@ They still participate normally! The system drops the 20% Personality component 
 With 60 participants, there are `(60 × 59) / 2 = 1,770` possible pairs.
 
 1. **Hard Rules (Never Broken):** The system **never** connects two people if:
-   - Either person has not checked in at the café or has withdrawn.
+   - Either person has withdrawn, or (for pair rounds) has not checked in at the café. Fixed dinner tables can be made before check-in; see below.
    - They do not share at least one conversation language.
-   - There is a do-not-pair exclusion between them.
+   - There is a do-not-pair exclusion between them, or they registered as companions.
    - They already met in an earlier round (when repeat matching is off).
 2. **Building a Graph:** Every checked-in guest is a **node** (dot), and every allowed pair is an **edge** (line) whose weight is their compatibility score (`0–100`).
 3. **Maximum-Weight Matching (`NetworkX`):** Using `networkx.max_weight_matching(G, maxcardinality=True, weight="weight")`, the algorithm first guarantees the **maximum number of pairs** (30 pairs for 60 compatible guests) and then maximises the **total compatibility score**, with deterministic tie-breaking so identical inputs always give the same result.
@@ -277,11 +277,12 @@ npx playwright test
 The event is a 36-guest dinner, so guests stay at one table of 4 for the whole evening.
 
 **What changed**
-- **One round, "Dinner Tables"** (table capacity 4) replaces the three pair/circle rounds. Run migration `supabase/migrations/004_fixed_dinner_tables.sql` on Supabase.
+- **One round, "Dinner Tables"** (table capacity 4) replaces the three pair/circle rounds. Run migration `supabase/migrations/004_fixed_dinner_tables.sql` on Supabase. It also stops guests writing their own participant row directly with the public key (all writes go through the backend), so nobody can mark themselves checked in.
 - **New engine `backend/app/services/seating.py`:** splits guests into tables of 4 (37 guests → one table of 5; 34 → two tables of 3; never a table of 1 or 2), deals talkative guests across tables first, then swaps guests between tables until no swap improves the total score. Every table gets at least one talkative guest when there are enough, and no table is all talkative.
 - **Talkative** = Mini-IPIP extraversion ≥ 3.5 of 5 (62.5%). Guests who skipped the personality quiz count as talkative if they chose "I usually start conversations".
 - **Companions apart:** registration asks "Coming with friends? Their emails". Those guests are never seated together (on top of organiser do-not-pair rules).
-- **Seat before arrival:** seating no longer needs check-in, so cards can be printed in advance. Set `SEATING_REQUIRES_CHECK_IN=true` to bring back the old behaviour.
+- **Seat before arrival:** seating no longer needs check-in, so cards can be printed in advance. Guests still see their table and tablemates in the app only after they check in at the desk, so someone who registers and never comes sees nobody's name. Set `SEATING_REQUIRES_CHECK_IN=true` to bring back the old behaviour.
+- **Hard rules are enforced, not just scored:** a guest who can't be seated without breaking one is left unseated and named in a warning, so an organiser can seat them by hand. Lock and publish refuse any table that breaks a rule, for example a do-not-pair added after the tables were made.
 - **"Topic I could talk about for hours"** now adds a small bonus (up to 10 points) when two guests' answers share words.
 
 **Matching quality on 36 synthetic guests (10 runs):** the worst table's score rose from 38–55 to 49–59. Tables without a talkative guest dropped from up to 4 per run to 0, except the run with only 7 talkative guests for 9 tables, where 2 tables have none (the fewest possible; each of the 7 gets their own table). It runs in under a second.

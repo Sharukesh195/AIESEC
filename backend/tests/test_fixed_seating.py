@@ -146,3 +146,34 @@ def test_scarce_talkative_guests_are_spread_one_per_table():
     tables = members(generate_fixed_tables(ps, set(), W))
     counts = [sum(is_talkative(by[x]) for x in t) for t in tables]
     assert counts.count(0) == 2 and max(counts) == 1
+
+
+def _clashes(res, ps, excluded=frozenset()):
+    by = {p.id: p for p in ps}
+    return [
+        (a, b)
+        for t in members(res)
+        for a, b in combinations(t, 2)
+        if not (by[a].languages & by[b].languages) or canonical_pair(a, b) in excluded
+    ]
+
+
+def test_guests_without_a_common_language_are_left_unseated_not_seated_with_strangers():
+    r = random.Random(1)
+    ps = [make(i, r, langs=("French",) if i < 2 else ("English",)) for i in range(36)]
+    res = generate_fixed_tables(ps, set(), W)
+    assert _clashes(res, ps) == []
+    seated = {pid for t in members(res) for pid in t}
+    unseated = {u["id"] for u in res["unmatched"]}
+    assert seated | unseated == {p.id for p in ps} and not seated & unseated
+    assert all(len(t) >= 3 for t in members(res))
+    assert any("could not be seated" in w for w in res["warnings"])
+
+
+def test_do_not_pair_is_never_broken_even_when_unavoidable():
+    r = random.Random(1)
+    ps = [make(i, r) for i in range(4)]
+    excl = {canonical_pair("id000", "id001")}
+    res = generate_fixed_tables(ps, excl, W)
+    assert _clashes(res, ps, excl) == []
+    assert len(res["unmatched"]) == 1 and res["unmatched"][0]["id"] in ("id000", "id001")

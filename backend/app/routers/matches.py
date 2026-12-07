@@ -28,6 +28,12 @@ def get_my_published_matches(
             "status_message": "Your connection is waiting to be discovered.",
             "matches": [],
         }
+    if not participant["checked_in"]:
+        # Tables can be made before arrival, but tablemates' names stay hidden from anyone who hasn't come
+        return {
+            "status_message": "Check in at the welcome desk to see your table.",
+            "matches": [],
+        }
 
     formatted = []
     for m in published_matches:
