@@ -35,6 +35,7 @@ def build_participant_summary(repo: Any, p: Dict[str, Any]) -> ParticipantSummar
         has_preferences=prefs is not None,
         has_interests=len(interests) == 3,
         selected_interests=[i["slug"] for i in interests],
+        companion_emails=list(p.get("companion_emails") or []),
         created_at=p["created_at"],
     )
 

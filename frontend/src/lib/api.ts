@@ -8,6 +8,14 @@ export class ApiError extends Error {
   }
 }
 
+/** Splits what a guest typed ("a@x.com, b@x.com") into lowercase emails, as the backend stores them. */
+export function parseEmailList(text: string): string[] {
+  return text
+    .split(/[,\s]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},

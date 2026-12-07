@@ -12,7 +12,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react'
-import { apiRequest } from '../lib/api'
+import { apiRequest, parseEmailList } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
 interface PartnerView {
@@ -50,6 +50,12 @@ export function DashboardPage() {
   const [assistMsg, setAssistMsg] = useState('')
   const [assistSent, setAssistSent] = useState<string | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
+  const [companions, setCompanions] = useState('')
+  const [companionMsg, setCompanionMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  useEffect(() => {
+    setCompanions((participant?.companion_emails ?? []).join(', '))
+  }, [participant])
 
   const loadMatches = () => {
     if (!token || !participant) return
@@ -104,10 +110,29 @@ export function DashboardPage() {
     loadMatches()
   }
 
+  const saveCompanions = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const emails = parseEmailList(companions)
+    if (emails.length > 5) {
+      setCompanionMsg({ ok: false, text: 'You can list up to 5 friends.' })
+      return
+    }
+    try {
+      await apiRequest('/api/participants/me', { method: 'PATCH', body: JSON.stringify({ companion_emails: emails }) }, token)
+      await refreshMe()
+      setCompanionMsg({ ok: true, text: 'Saved. We’ll seat you at different tables.' })
+    } catch (err) {
+      setCompanionMsg({ ok: false, text: err instanceof Error ? err.message : 'Could not save.' })
+    }
+  }
+
   const deleteMyRegistration = async () => {
     await apiRequest('/api/participants/me', { method: 'DELETE' }, token)
     await signOut()
-    navigate('/')
+    // Full page load, not navigate(): the router applies route changes as a transition, so the
+    // sign-out would re-render this protected page first and its guard would send us to /auth.
+    // A reload also drops the deleted guest's data from memory.
+    window.location.replace('/')
   }
 
   if (!participant) return null
@@ -187,7 +212,7 @@ export function DashboardPage() {
                   assistType === t ? 'bg-teal-deep text-cream-50 border-teal-deep' : 'bg-white border-cream-300'
                 }`}
               >
-                {t === 'assistance' ? 'General Table Assistance' : 'Request Different Pairing'}
+                {t === 'assistance' ? 'General Table Assistance' : 'Ask for a Different Table'}
               </button>
             ))}
           </div>
@@ -355,6 +380,32 @@ export function DashboardPage() {
 
         <div className="bg-cream-50 border border-cream-300 rounded-3xl p-6 space-y-3 text-sm">
           <h3 className="font-serif text-lg font-semibold text-teal-deep">Data &amp; Privacy Controls</h3>
+          <form onSubmit={saveCompanions} className="space-y-2 pb-3 border-b border-cream-200">
+            <label htmlFor="dashboard-companions" className="block text-xs font-medium text-teal-deep">
+              Friends you’re coming with (their emails, up to 5)
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="dashboard-companions"
+                type="text"
+                value={companions}
+                onChange={(e) => {
+                  setCompanions(e.target.value)
+                  setCompanionMsg(null)
+                }}
+                placeholder="friend@example.com, another@example.com"
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-cream-300 bg-white text-xs"
+              />
+              <button type="submit" className="px-3.5 py-2 rounded-xl bg-teal-deep text-cream-50 text-xs font-semibold shrink-0">
+                Save
+              </button>
+            </div>
+            {companionMsg && (
+              <p role={companionMsg.ok ? 'status' : 'alert'} className={`text-xs ${companionMsg.ok ? 'text-sage' : 'text-red-700'}`}>
+                {companionMsg.text}
+              </p>
+            )}
+          </form>
           <p className="text-xs text-teal-deep/75">
             You can permanently delete your registration, responses, and profile at any time.
           </p>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, Sparkles } from 'lucide-react'
-import { apiRequest } from '../lib/api'
+import { apiRequest, parseEmailList } from '../lib/api'
 import { LANGUAGE_OPTIONS } from '../lib/constants'
 import { useAuth } from '../context/AuthContext'
 
@@ -61,10 +61,7 @@ export function RegisterPage() {
             code_of_conduct_accepted: codeOfConduct,
             consent_personality_profiling: consentProfiling,
             consent_share_interests: consentShareInterests,
-            companion_emails: companions
-              .split(/[,\s]+/)
-              .map((e) => e.trim().toLowerCase())
-              .filter(Boolean),
+            companion_emails: parseEmailList(companions),
           }),
         },
         token

@@ -95,4 +95,5 @@ class ParticipantSummaryResponse(BaseModel):
     has_preferences: bool
     has_interests: bool
     selected_interests: List[str] = Field(default_factory=list)
+    companion_emails: List[str] = Field(default_factory=list)
     created_at: str

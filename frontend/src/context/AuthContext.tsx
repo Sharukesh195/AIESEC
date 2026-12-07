@@ -27,6 +27,7 @@ export interface ParticipantSummary {
   has_preferences: boolean
   has_interests: boolean
   selected_interests: string[]
+  companion_emails: string[]
   created_at: string
 }
 
