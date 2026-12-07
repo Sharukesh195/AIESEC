@@ -84,7 +84,7 @@ export function DashboardPage() {
       },
       token
     )
-    setAssistSent('Your request has been sent privately to our AIESEC hosts.')
+    setAssistSent('Sent. Only AIESEC hosts can see your request.')
     setAssistMsg('')
     setAssistOpen(false)
   }
@@ -160,7 +160,7 @@ export function DashboardPage() {
             className="inline-flex items-center gap-1.5 bg-white text-teal-deep border border-cream-300 text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-cream-100"
           >
             <HelpCircle className="w-4 h-4 text-coffee" />
-            Request Assistance / Different Pairing
+            Ask for Help or a Different Table
           </button>
         </div>
       </div>
@@ -217,7 +217,7 @@ export function DashboardPage() {
           </div>
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-teal-deep">{statusMessage}</h2>
           <p className="text-sm text-teal-deep/75 max-w-md mx-auto">
-            Once you check in at the café and an AIESEC host publishes the current round, your table number and conversation starters will appear right here.
+            When an AIESEC host publishes the tables, your table number and conversation starters will show up here.
           </p>
           <div className="pt-2">
             <button
@@ -228,13 +228,13 @@ export function DashboardPage() {
               }}
               className="text-xs font-semibold px-4 py-2 rounded-xl border border-cream-300 bg-white hover:bg-cream-100"
             >
-              Refresh Match Status
+              Check Again
             </button>
           </div>
         </div>
       ) : (
         <div className="space-y-6">
-          <h2 className="font-serif text-2xl font-semibold text-teal-deep">Your Published Café Rounds</h2>
+          <h2 className="font-serif text-2xl font-semibold text-teal-deep">Your Table</h2>
           {matches.map((match) => {
             const isRevealed = revealedIds[match.match_id] ?? false
             return (
@@ -261,13 +261,13 @@ export function DashboardPage() {
                 {!isRevealed ? (
                   <div className="bg-teal-deep text-cream-50 rounded-2xl p-6 text-center space-y-3">
                     <Sparkles className="w-6 h-6 text-coffee-light mx-auto" />
-                    <p className="font-serif text-xl">Your table match for Round {match.round_number} is ready!</p>
+                    <p className="font-serif text-xl">Your table is ready.</p>
                     <button
                       type="button"
                       onClick={() => setRevealedIds((prev) => ({ ...prev, [match.match_id]: true }))}
                       className="bg-aiesec-blue text-white font-semibold px-6 py-2.5 rounded-xl text-sm hover:bg-aiesec-dark transition-colors"
                     >
-                      Reveal My Match
+                      Show My Table
                     </button>
                   </div>
                 ) : (
@@ -281,7 +281,7 @@ export function DashboardPage() {
                       {match.partners.map((partner, idx) => (
                         <div key={idx} className="bg-white rounded-2xl p-5 border border-cream-300 space-y-2">
                           <p className="text-xs uppercase tracking-wider text-coffee-dark font-semibold">
-                            Table Partner
+                            Tablemate
                           </p>
                           <p className="font-serif text-2xl font-semibold text-teal-deep">{partner.preferred_name}</p>
                           {partner.archetype && (
@@ -321,8 +321,8 @@ export function DashboardPage() {
                       <span className="text-teal-deep/75 flex items-center gap-1.5">
                         <HeartHandshake className="w-4 h-4 text-coffee" />
                         {match.mutual_contact_unlocked
-                          ? 'Mutual contact exchange unlocked!'
-                          : 'Want to stay in touch? Contacts share only if both opt in.'}
+                          ? 'You both opted in, so you can see each other’s contacts.'
+                          : 'Want to stay in touch? We share contacts only if you both opt in.'}
                       </span>
                       <button
                         type="button"
@@ -349,8 +349,8 @@ export function DashboardPage() {
         <div className="bg-cream-50 border border-cream-300 rounded-3xl p-6 space-y-2 text-sm text-teal-deep/80">
           <h3 className="font-serif text-lg font-semibold text-teal-deep">Café Day Instructions</h3>
           <p>1. Show your participant code (<strong>{participant.participant_code}</strong>) at the welcome desk to check in.</p>
-          <p>2. Grab your drink and wait for the host announcement before opening your table reveal.</p>
-          <p>3. Keep conversations warm, inclusive, and respectful of everyone’s boundaries.</p>
+          <p>2. Get a drink and wait for the host’s announcement before you open your table.</p>
+          <p>3. Be kind, bring everyone at the table into the conversation, and respect people’s boundaries.</p>
         </div>
 
         <div className="bg-cream-50 border border-cream-300 rounded-3xl p-6 space-y-3 text-sm">

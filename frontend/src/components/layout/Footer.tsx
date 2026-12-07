@@ -11,7 +11,7 @@ export function Footer() {
             <span className="font-serif text-lg font-semibold">Beyond the Bio</span>
           </div>
           <p className="text-sm text-cream-200/80 leading-relaxed">
-            An AIESEC social networking café experience crafted for friendship, cultural exchange, and personal growth.
+            An AIESEC café dinner for making friends, cultural exchange and personal growth.
             Not a dating event.
           </p>
         </div>

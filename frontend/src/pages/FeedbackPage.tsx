@@ -95,7 +95,7 @@ export function FeedbackPage() {
           <CheckCircle2 className="w-10 h-10 text-sage mx-auto" />
           <h1 className="font-serif text-3xl font-semibold text-teal-deep">Thank You for Sharing!</h1>
           <p className="text-sm text-teal-deep/80">
-            Your reflections help AIESEC organisers tune future café experiences and matching weights.
+            Your answers help organisers plan the next event and change how we seat people.
           </p>
         </div>
       </div>
@@ -113,7 +113,7 @@ export function FeedbackPage() {
           <h1 className="font-serif text-3xl font-semibold text-teal-deep mt-1">Share Your Experience</h1>
         </div>
 
-        <RatingRow label="Comfort with your match" value={comfort} onChange={setComfort} />
+        <RatingRow label="Comfort with your tablemates" value={comfort} onChange={setComfort} />
         <RatingRow label="Conversation quality" value={quality} onChange={setQuality} />
         <RatingRow label="Relevance of shared interests" value={relevance} onChange={setRelevance} />
 

@@ -34,7 +34,7 @@ export function AuthPage() {
         if (msg) setStatusMsg(msg)
       } else {
         await sendMagicLink(email)
-        setStatusMsg('Magic sign-in link sent! Please check your email inbox.')
+        setStatusMsg('Sign-in link sent. Check your inbox.')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.')
@@ -52,7 +52,7 @@ export function AuthPage() {
           </div>
           <h1 className="font-serif text-3xl font-semibold text-teal-deep">Welcome to the Café</h1>
           <p className="text-sm text-teal-deep/75">
-            Sign in with your verified email to register for Beyond the Bio or view your matches.
+            Sign in to register for Beyond the Bio or see your table.
           </p>
         </div>
 

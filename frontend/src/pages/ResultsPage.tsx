@@ -110,7 +110,7 @@ export function ResultsPage() {
 
     ctx.fillStyle = '#7D5435'
     ctx.font = '13px sans-serif'
-    ctx.fillText('Entertainment-oriented café conversation card — not a psychological diagnosis.', 60, 502)
+    ctx.fillText('A café conversation card for fun, not a psychological diagnosis.', 60, 502)
 
     const link = document.createElement('a')
     link.download = `beyond-the-bio-${data.participant_code}.png`
@@ -215,7 +215,7 @@ export function ResultsPage() {
           </div>
         ) : (
           <div className="bg-sage-tint/70 border border-sage/30 rounded-2xl p-5 text-sm text-teal-deep">
-            <strong>Interests-First Profile:</strong> You opted out of personality scoring. Your pairings are thoughtfully computed from your selected interests, conversation style, and shared languages.
+            <strong>Interests-First Profile:</strong> You skipped the personality questions, so we seat you using your interests, conversation style and languages.
           </div>
         )}
 

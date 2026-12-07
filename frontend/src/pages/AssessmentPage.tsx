@@ -175,7 +175,7 @@ export function AssessmentPage() {
     setSelectedSlugs((prev) => {
       if (prev.includes(slug)) return prev.filter((s) => s !== slug)
       if (prev.length >= 3) {
-        setError('You can select exactly three interests. Unselect one to swap.')
+        setError('You can pick three interests. Unselect one to swap.')
         return prev
       }
       return [...prev, slug]
@@ -360,7 +360,7 @@ export function AssessmentPage() {
           <div>
             <h2 className="font-serif text-3xl font-semibold text-teal-deep">Social &amp; Conversation Preferences</h2>
             <p className="text-sm text-teal-deep/75 mt-1">
-              These help us pair you with someone whose conversational rhythm complements yours.
+              We use these to seat you with people whose conversation style suits yours.
             </p>
           </div>
 
@@ -414,7 +414,7 @@ export function AssessmentPage() {
 
             <div>
               <label htmlFor="private-note" className="block text-sm font-semibold text-teal-deep mb-1">
-                Private note for organisers (optional — specific pairing restrictions)
+                Private note for organisers (optional)
               </label>
               <textarea
                 id="private-note"
@@ -422,7 +422,7 @@ export function AssessmentPage() {
                 maxLength={500}
                 value={prefs.private_organiser_note}
                 onChange={(e) => setPrefs((p) => ({ ...p, private_organiser_note: e.target.value }))}
-                placeholder="If there is someone attending whom you already know and prefer not to be paired with, share their name privately here. Never shown to participants."
+                placeholder="Know someone who’s coming and would rather not sit with them? Write their name here. Only organisers see this."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
               />
             </div>
@@ -457,7 +457,7 @@ export function AssessmentPage() {
             <div>
               <h2 className="font-serif text-3xl font-semibold text-teal-deep">Choose Exactly Three Interests</h2>
               <p className="text-sm text-teal-deep/75 mt-1">
-                Pick the three topics that spark your favourite café conversations.
+                Pick the three topics you most like talking about.
               </p>
             </div>
             <span
@@ -502,7 +502,7 @@ export function AssessmentPage() {
             <div>
               <h3 className="font-serif text-xl font-semibold text-teal-deep">Optional Icebreaker Prompts</h3>
               <p className="text-xs text-teal-deep/70">
-                Completely optional—never used for automated personality inference and never shared without your permission.
+                Optional. We don’t use these answers to score your personality, and we never share them without your permission.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">

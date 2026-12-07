@@ -35,23 +35,23 @@ interface PublicEvent {
 const FAQS = [
   {
     q: 'Is Beyond the Bio a dating event?',
-    a: 'No. Beyond the Bio is strictly a friendship, networking, personal development, and cultural exchange experience hosted in a relaxed café atmosphere.',
+    a: 'No. Beyond the Bio is for friendship, networking and cultural exchange, over dinner in a café.',
   },
   {
     q: 'Do I have to complete the personality questionnaire?',
-    a: 'Personality profiling is completely voluntary. If you prefer to opt out, you can still register and be thoughtfully matched using your three selected interests, shared conversation language, and social preferences.',
+    a: 'No, it’s optional. If you skip it, we seat you using your three interests, the languages you speak and how you like to talk.',
   },
   {
     q: 'Is my personality result a psychological diagnosis?',
-    a: 'Not at all. We use three short public-domain Mini-IPIP subscales solely as playful conversation inspiration and matching heuristics—never as a clinical assessment or gatekeeper.',
+    a: 'No. We use three short, public-domain Mini-IPIP scales to suggest conversation starters and help with seating. It isn’t a clinical test, and it never decides whether you can come.',
   },
   {
     q: 'Who sees my answers and scores?',
-    a: 'Only you see your full personal results card. Other participants never see your email, raw answers, or personality scores. Even your chosen interests are only shared with your match if you opt in.',
+    a: 'Only you see your full results card. Other guests never see your email, answers or personality scores, and your tablemates see your interests only if you opt in.',
   },
   {
-    q: 'How are table matches created on event day?',
-    a: 'Once participants check in at the café, our matching engine pairs attendees who share a common conversation language and respect any private do-not-pair requests, optimising for meaningful one-on-one chats.',
+    q: 'How do you decide who sits together?',
+    a: 'Before the event, we seat everyone at tables of 4. Everyone at a table shares a conversation language, people with shared interests sit together where possible, and every table gets a mix of talkers and listeners. We keep you apart from anyone you asked not to sit with, and from the friends you registered with.',
   },
 ]
 
@@ -130,10 +130,10 @@ export function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-6 pt-3 text-xs sm:text-sm text-teal-deep/75">
               <span className="inline-flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-coffee" /> ~{eventInfo?.capacity || 36} Curated Guests
+                <Users className="w-4 h-4 text-coffee" /> ~{eventInfo?.capacity || 36} Guests
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Coffee className="w-4 h-4 text-coffee" /> Guided Café Rounds
+                <Coffee className="w-4 h-4 text-coffee" /> Dinner at Tables of 4
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-sage" /> Friendship &amp; Exchange (Not Dating)
@@ -150,7 +150,7 @@ export function LandingPage() {
             <div className="bg-cream-50 border border-cream-300 rounded-[28px] p-6 sm:p-8 shadow-cafe w-full max-w-md">
               <CafeTableIllustration />
               <div className="mt-4 pt-4 border-t border-cream-200 flex items-center justify-between text-xs text-teal-deep/75">
-                <span className="font-medium">Warm conversations, thoughtfully paired</span>
+                <span className="font-medium">Seated by shared interests</span>
                 <span className="px-2.5 py-1 rounded-full bg-cream-200 font-semibold text-coffee-dark">
                   4 guests / table
                 </span>
@@ -183,7 +183,7 @@ export function LandingPage() {
               <strong>Beyond the Bio</strong> brings together around 36 curious young adults (18+) for a phone-free dinner in a welcoming local café. Instead of leaving you to wander the room wondering who to talk to, we seat you at a table of 4 with people who share your interests, mixing talkers and listeners so the conversation flows all evening.
             </p>
             <p className="text-teal-deep/80 leading-relaxed">
-              Whether you are here to make genuine friends, exchange global perspectives, or step gently outside your comfort zone, every table comes with tailored conversation starters so you can dive straight into stories that matter.
+              Come to make friends, hear how other people see the world, or step a little outside your comfort zone. Every table gets conversation starters based on what its guests have in common, so nobody has to come up with the first question.
             </p>
           </div>
         </div>
@@ -196,7 +196,7 @@ export function LandingPage() {
             How Personality-Based Matching Works
           </span>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-teal-deep mt-2">
-            Thoughtful, transparent pairing—never a black box.
+            How we decide who sits together.
           </h2>
         </div>
 
@@ -205,22 +205,22 @@ export function LandingPage() {
             {
               icon: Sparkles,
               title: '1. Share Your Rhythm',
-              text: 'Complete a 12-item Mini-IPIP reflection (optional), your conversation style preferences, and pick 3 core interests.',
+              text: 'Answer 12 short personality questions (optional), tell us how you like to talk, and pick 3 interests.',
             },
             {
               icon: Compass,
               title: '2. Discover Your Card',
-              text: 'Unlock an illustrated café profile card with your conversation strengths—or an interests-first profile if you opt out.',
+              text: 'Get an illustrated profile card with your conversation strengths. If you skip the questions, your card is built from your interests.',
             },
             {
               icon: MessageCircle,
-              title: '3. Smart Compatibility',
-              text: 'Our matching engine seats you with guests who share a language, weighing interests, conversation style, and goals, and balancing talkers and listeners at every table.',
+              title: '3. Get Seated',
+              text: 'We seat you with guests who speak a language you speak, based on interests, conversation style and goals, with a mix of talkers and listeners at every table.',
             },
             {
               icon: HeartHandshake,
               title: '4. Meet at Your Table',
-              text: 'On the day, reveal your table number, your tablemates’ preferred names, and tailored conversation starters.',
+              text: 'On the day, see your table number, your tablemates’ names and your table’s conversation starters.',
             },
           ].map((step) => (
             <div
@@ -247,7 +247,7 @@ export function LandingPage() {
               What You Can Expect
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
-              Designed for warmth, psychological safety, and curiosity.
+              Made for people who don’t know anyone there yet.
             </h2>
             <ul className="space-y-4 text-sm sm:text-base text-cream-100/85">
               <li className="flex gap-3">
@@ -255,7 +255,7 @@ export function LandingPage() {
                   ✓
                 </span>
                 <span>
-                  <strong>No awkward cold approaches:</strong> Every guest gets a clear table number and gentle icebreakers.
+                  <strong>No walking up to strangers:</strong> You get a table number and conversation starters.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -263,7 +263,7 @@ export function LandingPage() {
                   ✓
                 </span>
                 <span>
-                  <strong>Respect for your boundaries:</strong> Request not to be paired with people you already know or share private pairing notes with organisers.
+                  <strong>You choose who to avoid:</strong> Ask not to sit with people you already know, or send organisers a private note about seating.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -271,14 +271,14 @@ export function LandingPage() {
                   ✓
                 </span>
                 <span>
-                  <strong>Mutual-consent contact sharing:</strong> Contacts are never auto-disclosed; exchange handles only if both of you opt in.
+                  <strong>Your contacts stay private:</strong> We share contact details only when both of you opt in.
                 </span>
               </li>
             </ul>
           </div>
 
           <div className="bg-teal-dark/70 border border-white/10 rounded-3xl p-6 sm:p-8 space-y-5">
-            <h3 className="font-serif text-2xl font-semibold text-cream-50">The Event Journey</h3>
+            <h3 className="font-serif text-2xl font-semibold text-cream-50">On the Day</h3>
             <div className="space-y-4">
               {[
                 {
@@ -334,13 +334,13 @@ export function LandingPage() {
               <div>
                 <p className="font-semibold">{eventInfo?.event_date || 'Date Configurable'}</p>
                 <p className="text-teal-deep/70">
-                  {eventInfo?.capacity || 60} seats · {eventInfo?.round_duration_minutes || 20}-minute guided rounds
+                  {eventInfo?.capacity || 36} seats · tables of 4
                 </p>
               </div>
             </div>
           </div>
           <p className="text-xs text-teal-deep/65 pt-2">
-            Event details are managed directly by AIESEC organisers and update automatically once confirmed.
+            Organisers update these details here once they’re confirmed.
           </p>
         </div>
 
@@ -355,7 +355,7 @@ export function LandingPage() {
             AIESEC is a global, non-political, independent, not-for-profit youth-run organisation dedicated to developing leadership potential through cross-cultural exchange and practical experiences.
           </p>
           <p className="text-sm text-teal-deep/80 leading-relaxed">
-            <strong>Beyond the Bio</strong> brings AIESEC’s spirit of open dialogue into a local café—creating space for young adults from diverse backgrounds to listen, learn, and build authentic friendships.
+            <strong>Beyond the Bio</strong> brings that exchange to a local café, where young adults from different backgrounds sit down to dinner and get to know each other.
           </p>
           <div className="flex items-center gap-2 text-xs font-semibold text-teal-deep pt-1">
             <Globe className="w-4 h-4 text-aiesec-blue" /> Youth Leadership · Cultural Exchange · Friendship
@@ -422,8 +422,8 @@ export function LandingPage() {
             </Link>
           </div>
           <p className="text-xs text-teal-deep/65 max-w-2xl mx-auto">
-            Privacy &amp; Consent: Raw personality questionnaire responses are automatically scheduled for deletion after{' '}
-            {eventInfo?.raw_response_retention_days || 30} days. You may opt out of personality profiling, update your sharing permissions, or delete your registration data at any time.
+            Your raw questionnaire answers are scheduled for deletion after{' '}
+            {eventInfo?.raw_response_retention_days || 30} days. You can skip the personality questions, change what you share or delete your registration at any time.
           </p>
         </div>
       </section>

@@ -11,7 +11,7 @@ export function PrivacyCodePage() {
           </span>
           <div>
             <h1 className="font-serif text-3xl font-semibold text-teal-deep">Privacy Notice &amp; Code of Conduct</h1>
-            <p className="text-xs text-teal-deep/70">Version 1.0 · Beyond the Bio — An AIESEC Experience</p>
+            <p className="text-xs text-teal-deep/70">Version 1.0 · Beyond the Bio · An AIESEC Experience</p>
           </div>
         </div>
 
@@ -20,24 +20,24 @@ export function PrivacyCodePage() {
             <Lock className="w-4 h-4 text-coffee" /> How Your Data Is Used
           </h2>
           <p>
-            We collect your registration details, conversation preferences, three selected interests, and—only if you explicitly consent—your 12-item Mini-IPIP responses solely to organise seating, accessibility, and compatible café pairings for this event.
+            We collect your registration details, conversation preferences and three interests, plus your answers to the 12 Mini-IPIP questions if you agree to answer them. We use this only to organise seating and accessibility for this event.
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
-            <li><strong>Voluntary profiling:</strong> Personality profiling is optional. Declining never restricts your attendance; you are matched using your interests, languages, and conversation preferences.</li>
+            <li><strong>Personality questions are optional:</strong> Skipping them never stops you from coming. We seat you using your interests, languages and conversation preferences.</li>
             <li><strong>No diagnostic claims:</strong> Event archetypes and trait summaries are playful conversation prompts, not psychological diagnoses or scientific predictions of friendship.</li>
             <li><strong>Strict confidentiality:</strong> Other attendees never see your email address, raw questionnaire answers, personality trait scores, or private organiser notes.</li>
-            <li><strong>30-day retention for raw responses:</strong> Individual Mini-IPIP item responses (`q1–q12`) are scheduled for automatic purge 30 days after submission.</li>
+            <li><strong>Raw answers deleted after 30 days:</strong> Your answers to the 12 Mini-IPIP questions are scheduled for deletion 30 days after you submit them.</li>
             <li><strong>No third-party AI sharing:</strong> Participant responses are never sent to external AI APIs.</li>
-            <li><strong>Mutual contact consent:</strong> Contact details are only shared between two matched participants if both explicitly opt in.</li>
+            <li><strong>Contacts only by mutual consent:</strong> We share contact details between two guests only if both opt in.</li>
           </ul>
         </section>
 
         <section id="conduct" className="space-y-2 text-sm text-teal-deep/85 leading-relaxed pt-4 border-t border-cream-200">
           <h2 className="font-serif text-xl font-semibold text-teal-deep">Event Code of Conduct</h2>
           <ul className="list-disc pl-5 space-y-1.5">
-            <li><strong>Friendship &amp; exchange first:</strong> Beyond the Bio is strictly for friendship, networking, personal growth, and cultural exchange—not romantic solicitation.</li>
+            <li><strong>Friendship &amp; exchange first:</strong> Beyond the Bio is for friendship, networking, personal growth and cultural exchange. It is not a dating event.</li>
             <li><strong>Respect &amp; inclusion:</strong> Welcome diverse backgrounds, languages, and perspectives. Harassment, discrimination, or unsolicited advances will result in immediate removal.</li>
-            <li><strong>Right to step away:</strong> If a pairing feels uncomfortable at any time, use the "Request Assistance or Different Pairing" button on your dashboard or speak directly to an AIESEC host.</li>
+            <li><strong>Right to step away:</strong> If you feel uncomfortable at your table at any point, use the "Ask for Help or a Different Table" button on your dashboard or talk to an AIESEC host.</li>
           </ul>
         </section>
 

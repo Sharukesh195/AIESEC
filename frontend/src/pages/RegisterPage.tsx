@@ -83,13 +83,13 @@ export function RegisterPage() {
       <div className="bg-cream-50 border border-cream-300 rounded-3xl p-7 sm:p-10 shadow-cafe space-y-6">
         <div>
           <span className="text-xs font-semibold uppercase tracking-widest text-coffee-dark">
-            Step 1 of Your Café Journey
+            Step 1: Your Details
           </span>
           <h1 className="font-serif text-3xl font-semibold text-teal-deep mt-1">
             Participant Registration
           </h1>
           <p className="text-sm text-teal-deep/75 mt-1">
-            Tell us who you are and how you’d like your data handled. You’ll receive a unique event ID (e.g., AIE001) upon submitting.
+            Tell us who you are and how we may use your data. You’ll get an event ID (like AIE001) when you submit.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export function RegisterPage() {
                 required
                 value={preferredName}
                 onChange={(e) => setPreferredName(e.target.value)}
-                placeholder="Shown to your table partner"
+                placeholder="Shown to your tablemates"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-white text-sm"
               />
             </div>
@@ -210,7 +210,7 @@ export function RegisterPage() {
                 required
               />
               <span className="text-sm text-teal-deep">
-                <strong>I confirm that I am at least 18 years old *</strong> — Beyond the Bio is an adult social networking experience.
+                <strong>I confirm that I am at least 18 years old *</strong> (Beyond the Bio is an 18+ event)
               </span>
             </label>
 
@@ -223,7 +223,7 @@ export function RegisterPage() {
                 required
               />
               <span className="text-sm text-teal-deep">
-                <strong>I agree to the Event Code of Conduct *</strong> — treating all attendees with respect, kindness, and understanding that this is not a dating event.{' '}
+                <strong>I agree to the Event Code of Conduct *</strong> I’ll treat everyone with respect, and I understand this is not a dating event.{' '}
                 <Link to="/privacy#conduct" className="text-aiesec-blue underline">
                   Read full Code
                 </Link>
@@ -243,7 +243,7 @@ export function RegisterPage() {
                   className="mt-1 h-4 w-4 rounded border-cream-300 text-teal-deep"
                 />
                 <span className="text-sm text-teal-deep/90">
-                  <strong>Consent to personality profiling (optional):</strong> Complete the 12-item Mini-IPIP reflection to unlock your personality card and include personality compatibility in matching. If unchecked, you’ll skip the personality quiz and be matched purely on interests and conversation preferences.
+                  <strong>Answer the personality questions (optional):</strong> 12 short Mini-IPIP questions give you a personality card and let us use personality when we seat you. If you leave this unticked, you skip the questions and we seat you on interests and conversation preferences only.
                 </span>
               </label>
 
@@ -255,7 +255,7 @@ export function RegisterPage() {
                   className="mt-1 h-4 w-4 rounded border-cream-300 text-teal-deep"
                 />
                 <span className="text-sm text-teal-deep/90">
-                  <strong>Consent to share common interests with my match (optional):</strong> Allow your assigned table partner to see which interests you both share.
+                  <strong>Show my tablemates the interests we share (optional)</strong>
                 </span>
               </label>
             </div>
